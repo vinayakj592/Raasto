@@ -1,0 +1,24 @@
+name: raasto
+
+services:
+  raasto:
+    build: .
+    restart: unless-stopped
+    ports:
+      # bind to localhost only — put your HTTPS reverse proxy in front
+      - '127.0.0.1:3000:3000'
+    volumes:
+      - raasto-data:/data
+    environment:
+      # set true when running behind a reverse proxy so client IPs are read
+      # from X-Forwarded-For (required for accurate rate limiting)
+      TRUST_PROXY: 'true'
+      # uncomment when reaching this over plain http:// (a LAN address, a
+      # phone on your network) — see README, "Serving over plain HTTP"
+      # ALLOW_PLAIN_HTTP: 'true'
+      # MAX_FILE_SIZE_MB: '100'
+      # MAX_RAASTO_TOTAL_SIZE_MB: '500'
+      # RETENTION_HOURS: '24'
+
+volumes:
+  raasto-data:

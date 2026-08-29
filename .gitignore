@@ -1,0 +1,14 @@
+node_modules/
+dist/
+data/
+.env
+docker-compose.override.yml
+*.db
+*.db-wal
+*.db-shm
+*.log
+.DS_Store
+coverage/
+
+# Claude Code local config
+.claude/settings.local.json

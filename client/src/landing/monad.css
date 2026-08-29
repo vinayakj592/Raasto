@@ -1,0 +1,517 @@
+/* Landing — Monad system: editorial tech journal on warm parchment.
+   Serif announces (400 only), mono instructs, Lake Blue acts once. */
+
+.rst {
+  --parchment: #f6f3f1;
+  --lake: #2b59d1;
+  --periwinkle: #cfdaf5;
+  --off-black: #242424;
+  --ink: #000000;
+  --graphite: #4e4d4d;
+  --smoke: #797776;
+  --ash: #cecac8;
+  --serif: 'Instrument Serif', 'Times New Roman', Georgia, serif;
+  --plex: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --pad: clamp(20px, 4vw, 56px);
+
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: var(--parchment);
+  color: var(--off-black);
+  font-family: var(--plex);
+  overflow: clip;
+}
+
+/* small screens get natural flow instead of a forced single screen */
+@media (max-width: 700px), (max-height: 560px) {
+  .rst {
+    height: auto;
+    min-height: 100svh;
+    overflow: visible;
+    overflow-x: clip;
+  }
+}
+
+.rst ::selection {
+  background: var(--periwinkle);
+}
+
+.rst a {
+  color: inherit;
+}
+
+/* ---------- entrance ---------- */
+
+.rst-in {
+  opacity: 0;
+  transform: translateY(14px);
+  animation: rst-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes rst-in {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rst-in,
+  .rst-pill,
+  .rst-line {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none;
+  }
+
+  .rst-pill.rst-src,
+  .rst-pill.rst-dev {
+    transform: translate(var(--tx, 0), -50%) !important;
+  }
+
+  .rst-pill.rst-node {
+    transform: translate(-50%, -50%) !important;
+  }
+
+  .rst-flow {
+    animation: none !important;
+    display: none;
+  }
+}
+
+/* ---------- nav ---------- */
+
+.rst-nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: clamp(12px, 2svh, 18px) var(--pad);
+  border-bottom: 1px solid var(--ash);
+  flex-shrink: 0;
+}
+
+.rst-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+/* ---------- hero ---------- */
+
+.rst-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 2.6svh, 26px);
+  padding: clamp(12px, 2svh, 24px) var(--pad);
+}
+
+.rst-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 860px;
+}
+
+.rst-h1 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 400; /* the serif's stroke contrast carries the weight */
+  font-size: min(clamp(2.6rem, 6vw, 4.6rem), 8.5svh);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--off-black);
+}
+
+.rst-h1 em {
+  font-style: italic;
+  color: var(--ink);
+}
+
+.rst-sub {
+  margin: clamp(10px, 1.8svh, 18px) 0 0;
+  max-width: 560px;
+  font-size: clamp(13px, 1.2vw, 15px);
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+  color: var(--graphite);
+}
+
+.rst-form {
+  margin-top: clamp(14px, 2.4svh, 26px);
+  width: 100%;
+  max-width: 620px;
+}
+
+/* ---------- name form (pill language) ---------- */
+
+.rst .bnf-row {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.rst .bnf-pill {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: #fff;
+  border: 1px solid var(--ash);
+  border-radius: 100px;
+  padding: 6px 8px 6px 20px;
+  transition: border-color 0.15s ease;
+}
+
+.rst .bnf-pill:focus-within {
+  border-color: var(--off-black);
+}
+
+.rst .bnf-pill.has-error {
+  border-color: var(--off-black);
+  background: var(--periwinkle);
+}
+
+.rst .bnf-prefix {
+  font-size: 14px;
+  color: var(--smoke);
+  white-space: nowrap;
+}
+
+.rst .bnf-pill input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: none;
+  font-family: var(--plex);
+  font-size: 14px;
+  color: var(--ink);
+  padding: 10px 2px;
+}
+
+.rst .bnf-pill input::placeholder {
+  color: var(--ash);
+}
+
+.rst .bnf-rnd {
+  font-family: var(--plex);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: var(--smoke);
+  border: 1px solid var(--ash);
+  border-radius: 9999px;
+  padding: 8px 14px;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+}
+
+.rst .bnf-rnd:hover,
+.rst .bnf-rnd:focus-visible {
+  color: var(--off-black);
+  border-color: var(--off-black);
+}
+
+/* the one saturated fill in the system */
+.rst .bnf-go {
+  border-radius: 100px;
+  background: var(--lake);
+  color: #fff;
+  font-family: var(--plex);
+  font-weight: 500;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  padding: 15px 28px;
+  flex-shrink: 0;
+  transition: filter 0.15s ease;
+}
+
+.rst .bnf-go:hover:not(:disabled),
+.rst .bnf-go:focus-visible:not(:disabled) {
+  filter: brightness(1.12);
+}
+
+.rst .bnf-go:disabled {
+  background: var(--periwinkle);
+  color: var(--smoke);
+  cursor: default;
+}
+
+.rst .bnf-error {
+  margin: 12px 4px 0;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--off-black);
+  text-align: left;
+}
+
+@media (max-width: 560px) {
+  .rst .bnf-row {
+    flex-direction: column;
+  }
+
+  .rst .bnf-go {
+    width: 100%;
+    padding: 16px;
+  }
+}
+
+/* ---------- path diagram ---------- */
+
+.rst-diagram {
+  margin: 0;
+  width: 100%;
+  max-width: 1000px;
+  min-height: 0;
+}
+
+.rst-canvas {
+  position: relative;
+  /* exact 2.5:1 ratio preserved; the svh term caps height so the whole
+     page always fits one screen */
+  width: min(100%, 1000px, 95svh);
+  aspect-ratio: 1000 / 400;
+  margin: 0 auto;
+}
+
+.rst-wash {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 46%;
+  height: 90%;
+  transform: translate(-50%, -50%);
+  background:
+    radial-gradient(closest-side at 42% 42%, rgba(167, 252, 205, 0.55), transparent 75%),
+    radial-gradient(closest-side at 62% 58%, rgba(160, 181, 235, 0.5), transparent 75%),
+    radial-gradient(closest-side at 50% 70%, rgba(236, 218, 152, 0.4), transparent 75%);
+  filter: blur(26px);
+}
+
+.rst-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.rst-line {
+  fill: none;
+  stroke: var(--ash);
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: rst-draw 0.9s ease forwards;
+}
+
+@keyframes rst-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.rst-flow {
+  fill: none;
+  stroke: var(--graphite);
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1 14;
+  stroke-linecap: round;
+  opacity: 0.55;
+  animation: rst-flowmove 1.6s linear infinite;
+}
+
+@keyframes rst-flowmove {
+  to {
+    stroke-dashoffset: -15;
+  }
+}
+
+.rst-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--parchment);
+  border: 1px solid var(--ash);
+  border-radius: 9999px;
+  padding: 9px 18px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  color: var(--off-black);
+}
+
+.rst-pill i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.rst-canvas .rst-pill {
+  position: absolute;
+  opacity: 0;
+  animation: rst-in 0.6s ease forwards;
+}
+
+.rst-src {
+  left: 21.8%;
+  --tx: -100%;
+  transform: translate(-100%, -50%) translateY(10px);
+}
+
+.rst-dev {
+  left: 78.2%;
+  --tx: 0%;
+  transform: translate(0, -50%) translateY(10px);
+}
+
+.rst-canvas .rst-src,
+.rst-canvas .rst-dev {
+  animation-name: rst-in-side;
+}
+
+@keyframes rst-in-side {
+  to {
+    opacity: 1;
+    transform: translate(var(--tx), -50%);
+  }
+}
+
+.rst-node {
+  background: #fff;
+  padding: 12px 20px;
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
+  color: var(--smoke);
+}
+
+.rst-canvas .rst-node {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) translateY(10px);
+  animation-name: rst-in-node !important;
+}
+
+.rst-node b {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.rst-node em {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-style: normal;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: var(--graphite);
+  border-left: 1px solid var(--ash);
+  padding-left: 10px;
+  margin-left: 4px;
+}
+
+.rst-node u {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #38b26a;
+}
+
+@keyframes rst-in-node {
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* vertical fallback */
+.rst-stack {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .rst-canvas {
+    display: none;
+  }
+
+  .rst-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .rst-stack-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .rst-stack-line {
+    width: 1px;
+    height: 26px;
+    background-image: linear-gradient(var(--ash) 55%, transparent 55%);
+    background-size: 1px 7px;
+  }
+}
+
+/* ---------- tag row ---------- */
+
+.rst-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.rst-tag {
+  border: 1px solid var(--ash);
+  border-radius: 9999px;
+  padding: 8px 18px;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: var(--graphite);
+}
+
+/* ---------- footer ---------- */
+
+.rst-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border-top: 1px solid var(--ash);
+  padding: clamp(10px, 1.8svh, 16px) var(--pad)
+    calc(clamp(10px, 1.8svh, 16px) + env(safe-area-inset-bottom));
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  color: var(--smoke);
+  flex-shrink: 0;
+}
+
+@media (max-width: 860px) {
+  .rst-foot-mid {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .rst-foot {
+    flex-direction: column;
+    gap: 6px;
+    text-align: center;
+  }
+}
