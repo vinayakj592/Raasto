@@ -110,6 +110,9 @@ function PathDiagram() {
         <span className="rst-pill rst-node">
           <PathMark size={15} />
           {window.location.host}/<b>you</b>
+          <em>
+            <u /> LIVE
+          </em>
         </span>
         <span className="rst-stack-line" />
         <div className="rst-stack-row">

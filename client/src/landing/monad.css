@@ -33,6 +33,19 @@
   }
 }
 
+/* mobile rhythm: sections breathe as groups instead of running together */
+@media (max-width: 700px) {
+  .rst-main {
+    gap: 34px;
+    padding-top: 30px;
+    padding-bottom: 40px;
+  }
+
+  .rst-sub {
+    max-width: 38ch;
+  }
+}
+
 .rst ::selection {
   background: var(--periwinkle);
 }
@@ -77,6 +90,10 @@
   .rst-flow {
     animation: none !important;
     display: none;
+  }
+
+  .rst-stack-line {
+    animation: none !important;
   }
 }
 
@@ -130,6 +147,7 @@
   line-height: 1.08;
   letter-spacing: -0.02em;
   color: var(--off-black);
+  text-wrap: balance;
 }
 
 .rst-h1 em {
@@ -140,6 +158,7 @@
 .rst-sub {
   margin: clamp(10px, 1.8svh, 18px) 0 0;
   max-width: 560px;
+  text-wrap: pretty;
   font-size: clamp(13px, 1.2vw, 15px);
   line-height: 1.55;
   letter-spacing: -0.01em;
@@ -436,7 +455,9 @@
   }
 }
 
-/* vertical fallback */
+/* The vertical route: the same story as the canvas, recomposed for a
+   narrow screen rather than collapsed from a wide one. Things flow DOWN
+   the dotted road, through your raasto, out to the devices. */
 .rst-stack {
   display: none;
 }
@@ -447,24 +468,77 @@
   }
 
   .rst-stack {
+    position: relative;
+    /* own stacking context, so the wash can sit behind the pills without
+       falling behind the page background */
+    isolation: isolate;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 14px;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 0;
   }
 
+  /* the color identity the desktop canvas has — restored, behind the node */
+  .rst-stack::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 260px;
+    height: 85%;
+    transform: translate(-50%, -50%);
+    background:
+      radial-gradient(closest-side at 42% 38%, rgba(167, 252, 205, 0.5), transparent 75%),
+      radial-gradient(closest-side at 60% 55%, rgba(160, 181, 235, 0.45), transparent 75%),
+      radial-gradient(closest-side at 48% 74%, rgba(236, 218, 152, 0.4), transparent 75%);
+    filter: blur(24px);
+    z-index: -1;
+  }
+
+  /* even chip grids instead of an accidental wrap */
   .rst-stack-row {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
+    display: grid;
     gap: 8px;
+    width: min(100%, 340px);
   }
 
+  .rst-stack-row:first-child {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rst-stack-row:last-child {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .rst-stack-row .rst-pill {
+    justify-content: center;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  /* the road itself: a moving dotted line, same pulse as the desktop flow */
   .rst-stack-line {
-    width: 1px;
-    height: 26px;
-    background-image: linear-gradient(var(--ash) 55%, transparent 55%);
-    background-size: 1px 7px;
+    width: 2px;
+    height: 40px;
+    background-image: linear-gradient(to bottom, var(--graphite) 34%, transparent 34%);
+    background-size: 2px 9px;
+    opacity: 0.45;
+    animation: rst-stack-flow 1.4s linear infinite;
+  }
+
+  /* the center of the story earns its lift */
+  .rst-stack .rst-node {
+    box-shadow:
+      0 1px 2px rgba(36, 36, 36, 0.05),
+      0 10px 30px rgba(43, 89, 209, 0.14);
+  }
+}
+
+@keyframes rst-stack-flow {
+  to {
+    background-position-y: 9px;
   }
 }
 
@@ -484,6 +558,24 @@
   font-size: 10.5px;
   letter-spacing: 0.14em;
   color: var(--graphite);
+}
+
+@media (max-width: 700px) {
+  /* a deliberate 2×2, not whatever the wrap happens to produce */
+  .rst-tags {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(100%, 360px);
+    gap: 8px;
+  }
+
+  .rst-tag {
+    text-align: center;
+    padding: 9px 6px;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+  }
 }
 
 /* ---------- footer ---------- */
