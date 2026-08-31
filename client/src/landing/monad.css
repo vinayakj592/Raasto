@@ -33,19 +33,6 @@
   }
 }
 
-/* mobile rhythm: sections breathe as groups instead of running together */
-@media (max-width: 700px) {
-  .rst-main {
-    gap: 34px;
-    padding-top: 30px;
-    padding-bottom: 40px;
-  }
-
-  .rst-sub {
-    max-width: 38ch;
-  }
-}
-
 .rst ::selection {
   background: var(--periwinkle);
 }
@@ -59,7 +46,7 @@
 .rst-in {
   opacity: 0;
   transform: translateY(14px);
-  animation: rst-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: rst-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes rst-in {
@@ -79,7 +66,9 @@
   }
 
   .rst-pill.rst-src,
-  .rst-pill.rst-dev {
+  .rst-pill.rst-dev,
+  .rst-pill.rst-vsrc,
+  .rst-pill.rst-vdev {
     transform: translate(var(--tx, 0), -50%) !important;
   }
 
@@ -165,10 +154,60 @@
   color: var(--graphite);
 }
 
+/* one sentence on a phone, the full inventory on a wide screen.
+   Must follow .rst-sub: same specificity, so source order decides. */
+.rst-sub-short {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .rst-sub-long {
+    display: none;
+  }
+
+  .rst-sub-short {
+    display: inline;
+  }
+
+  /* also after the base rule, or the 560px there wins on source order */
+  .rst-sub {
+    max-width: 33ch;
+  }
+}
+
 .rst-form {
   margin-top: clamp(14px, 2.4svh, 26px);
   width: 100%;
   max-width: 620px;
+}
+
+/* Mobile hero. These must sit AFTER the base rules above — same
+   specificity, so source order is what decides the winner. */
+@media (max-width: 700px) {
+  .rst-main {
+    gap: 30px;
+    padding: 26px 24px 36px;
+  }
+
+  /* vw-based so the longest word always clears the side padding */
+  .rst-h1 {
+    font-size: clamp(1.9rem, 8.2vw, 2.7rem);
+  }
+
+  .rst-sub {
+    font-size: 12.5px;
+  }
+
+  /* One column for every block below the headline. The form, the diagram
+     and the tag grid were each a slightly different width, so nothing
+     shared an edge and the page read as misaligned. */
+  .rst-form,
+  .rst-canvas-v,
+  .rst-tags {
+    width: min(100%, 330px);
+    margin-left: auto;
+    margin-right: auto;
+  }
 }
 
 /* ---------- name form (pill language) ---------- */
@@ -285,6 +324,23 @@
   }
 }
 
+/* The host prefix is nowrap, so on a narrow screen it sets the pill's
+   floor. Tighten the chrome around it rather than let the row clip. */
+@media (max-width: 420px) {
+  .rst .bnf-pill {
+    padding-left: 14px;
+  }
+
+  .rst .bnf-prefix,
+  .rst .bnf-pill input {
+    font-size: 13px;
+  }
+
+  .rst .bnf-rnd {
+    padding: 8px 11px;
+  }
+}
+
 /* ---------- path diagram ---------- */
 
 .rst-diagram {
@@ -331,7 +387,7 @@
   vector-effect: non-scaling-stroke;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  animation: rst-draw 0.9s ease forwards;
+  animation: rst-draw 0.55s ease forwards;
 }
 
 @keyframes rst-draw {
@@ -381,7 +437,7 @@
 .rst-canvas .rst-pill {
   position: absolute;
   opacity: 0;
-  animation: rst-in 0.6s ease forwards;
+  animation: rst-in 0.4s ease forwards;
 }
 
 .rst-src {
@@ -397,7 +453,9 @@
 }
 
 .rst-canvas .rst-src,
-.rst-canvas .rst-dev {
+.rst-canvas .rst-dev,
+.rst-canvas .rst-vsrc,
+.rst-canvas .rst-vdev {
   animation-name: rst-in-side;
 }
 
@@ -455,11 +513,19 @@
   }
 }
 
-/* The vertical route: the same story as the canvas, recomposed for a
-   narrow screen rather than collapsed from a wide one. Things flow DOWN
-   the dotted road, through your raasto, out to the devices. */
-.rst-stack {
+/* ---------- portrait composition ----------
+   Not a fallback: the same drawing, the same drawn-line and flowing-dash
+   animation, re-laid for a tall screen. Sources gather at the top, pass
+   through the raasto, fan out to the devices. */
+
+.rst-canvas-v {
   display: none;
+}
+
+.rst-vsrc,
+.rst-vdev {
+  --tx: -50%;
+  transform: translate(-50%, -50%) translateY(10px);
 }
 
 @media (max-width: 700px) {
@@ -467,78 +533,47 @@
     display: none;
   }
 
-  .rst-stack {
+  .rst-canvas-v {
+    display: block;
     position: relative;
-    /* own stacking context, so the wash can sit behind the pills without
-       falling behind the page background */
-    isolation: isolate;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    padding: 8px 0;
+    /* narrower than the 400-unit viewBox: the curves scale down with it
+       while the chips keep their legible size, and the whole page lands
+       closer to a single screen */
+    aspect-ratio: 400 / 380;
+    margin: 0 auto;
   }
 
-  /* the color identity the desktop canvas has — restored, behind the node */
-  .rst-stack::before {
-    content: '';
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 260px;
-    height: 85%;
-    transform: translate(-50%, -50%);
-    background:
-      radial-gradient(closest-side at 42% 38%, rgba(167, 252, 205, 0.5), transparent 75%),
-      radial-gradient(closest-side at 60% 55%, rgba(160, 181, 235, 0.45), transparent 75%),
-      radial-gradient(closest-side at 48% 74%, rgba(236, 218, 152, 0.4), transparent 75%);
-    filter: blur(24px);
-    z-index: -1;
+  /* the wash follows the node into the middle of a portrait frame */
+  .rst-canvas-v .rst-wash {
+    width: 74%;
+    height: 46%;
+    filter: blur(22px);
   }
 
-  /* even chip grids instead of an accidental wrap */
-  .rst-stack-row {
-    display: grid;
-    gap: 8px;
-    width: min(100%, 340px);
+  /* smaller chips so SCREENSHOTS clears the edge on a 360px screen */
+  .rst-canvas-v .rst-pill {
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    padding: 7px 12px;
+    gap: 6px;
   }
 
-  .rst-stack-row:first-child {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .rst-canvas-v .rst-pill i {
+    width: 6px;
+    height: 6px;
   }
 
-  .rst-stack-row:last-child {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .rst-stack-row .rst-pill {
-    justify-content: center;
-    padding-left: 10px;
-    padding-right: 10px;
-  }
-
-  /* the road itself: a moving dotted line, same pulse as the desktop flow */
-  .rst-stack-line {
-    width: 2px;
-    height: 40px;
-    background-image: linear-gradient(to bottom, var(--graphite) 34%, transparent 34%);
-    background-size: 2px 9px;
-    opacity: 0.45;
-    animation: rst-stack-flow 1.4s linear infinite;
-  }
-
-  /* the center of the story earns its lift */
-  .rst-stack .rst-node {
+  .rst-canvas-v .rst-node {
+    font-size: 11px;
+    padding: 10px 15px;
     box-shadow:
       0 1px 2px rgba(36, 36, 36, 0.05),
-      0 10px 30px rgba(43, 89, 209, 0.14);
+      0 10px 30px rgba(43, 89, 209, 0.13);
   }
-}
 
-@keyframes rst-stack-flow {
-  to {
-    background-position-y: 9px;
+  .rst-canvas-v .rst-node em {
+    font-size: 8px;
+    padding-left: 8px;
   }
 }
 
@@ -561,19 +596,19 @@
 }
 
 @media (max-width: 700px) {
-  /* a deliberate 2×2, not whatever the wrap happens to produce */
+  /* keep the outlined pill the desktop row uses — borderless text next to
+     the footer's small caps read as one sloppy block of four lines */
   .rst-tags {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: min(100%, 360px);
-    gap: 8px;
+    gap: 7px;
   }
 
   .rst-tag {
     text-align: center;
-    padding: 9px 6px;
-    font-size: 10px;
-    letter-spacing: 0.12em;
+    padding: 8px 4px;
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
     white-space: nowrap;
   }
 }
@@ -594,16 +629,19 @@
   flex-shrink: 0;
 }
 
+/* On a phone, one line — and make it the one that carries a fact rather
+   than a mood. Two stacked taglines under the tag grid read as clutter. */
 @media (max-width: 860px) {
-  .rst-foot-mid {
+  .rst-foot {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .rst-foot > span:not(.rst-foot-mid) {
     display: none;
   }
-}
 
-@media (max-width: 560px) {
-  .rst-foot {
-    flex-direction: column;
-    gap: 6px;
-    text-align: center;
+  .rst-foot-mid {
+    display: block;
   }
 }
