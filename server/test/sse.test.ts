@@ -42,6 +42,35 @@ describe('SseHub', () => {
     expect(ended).toBe(2);
     expect(hub.subscriberCount('br')).toBe(0);
   });
+
+  it('dropPeer replaces a zombie connection instead of letting it coexist', () => {
+    const hub = new SseHub();
+    let zombieEnded = 0;
+    const zombie = {
+      write: () => {},
+      end: () => (zombieEnded += 1),
+      peer: { id: 'phone-1', label: 'Android' },
+    };
+    hub.subscribe('br', zombie);
+    hub.subscribe('br', { write: () => {}, end: () => {}, peer: { id: 'laptop-1', label: 'Mac' } });
+
+    // the same tab reconnects with its old id
+    hub.dropPeer('br', 'phone-1');
+    hub.subscribe('br', { write: () => {}, end: () => {}, peer: { id: 'phone-1', label: 'Android' } });
+
+    expect(zombieEnded).toBe(1);
+    // cleared, so the dying connection's close handler stays silent
+    expect(zombie.peer).toBeUndefined();
+    const ids = hub.peers('br').map((p) => p.id).sort();
+    expect(ids).toEqual(['laptop-1', 'phone-1']);
+  });
+
+  it('peers() lists each id once even while duplicates coexist', () => {
+    const hub = new SseHub();
+    hub.subscribe('br', { write: () => {}, end: () => {}, peer: { id: 'p1', label: 'A' } });
+    hub.subscribe('br', { write: () => {}, end: () => {}, peer: { id: 'p1', label: 'A' } });
+    expect(hub.peers('br')).toHaveLength(1);
+  });
 });
 
 describe('SSE endpoint (integration)', () => {

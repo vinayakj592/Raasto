@@ -137,4 +137,9 @@ export const api = {
     const q = new URLSearchParams({ peer: peer.id, label: peer.label });
     return `${base}?${q.toString()}`;
   },
+
+  /** Presence goodbye for sendBeacon — a closing tab has no time for more. */
+  leaveUrl(name: string, peerId: string): string {
+    return `/api/raastos/${name}/peers/${peerId}/leave`;
+  },
 };

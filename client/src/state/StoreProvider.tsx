@@ -155,10 +155,21 @@ export function StoreProvider({ name, children }: { name: string; children: Reac
     };
     document.addEventListener('visibilitychange', onVisible);
 
+    // A closing tab never gets a clean SSE close on the server — say goodbye
+    // with a beacon so it doesn't haunt other devices' lists until the dead
+    // socket times out. persisted means bfcache: the page may come back with
+    // this same connection, so that case sends nothing.
+    const onPageHide = (e: PageTransitionEvent) => {
+      if (e.persisted) return;
+      navigator.sendBeacon(api.leaveUrl(name, self.id));
+    };
+    window.addEventListener('pagehide', onPageHide);
+
     return () => {
       closed = true;
       if (retryTimer) clearTimeout(retryTimer);
       document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('pagehide', onPageHide);
       es?.close();
     };
   }, [name, refetch, locked, self, peerBus]);

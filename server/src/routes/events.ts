@@ -36,7 +36,9 @@ export function eventRoutes(app: FastifyInstance, deps: AppDeps): void {
     const socket = req.raw.socket;
     socket.setTimeout(0);
     socket.setNoDelay(true);
-    socket.setKeepAlive(true);
+    // a short probe delay so the kernel notices silently-dropped mobile
+    // connections in seconds rather than minutes
+    socket.setKeepAlive(true, 15_000);
 
     reply.raw.writeHead(200, {
       'content-type': 'text/event-stream; charset=utf-8',
@@ -55,6 +57,11 @@ export function eventRoutes(app: FastifyInstance, deps: AppDeps): void {
     };
 
     if (peer) {
+      // A reconnect replaces its predecessor: the same tab re-registering
+      // its id means the old connection is dead, whatever its socket claims.
+      // (This also means a duplicate id can only take over visibly — the
+      // first holder gets disconnected — never listen in alongside.)
+      hub.dropPeer(name, peer.id);
       // the newcomer learns who is already here before anyone learns about it,
       // so the two sides never both think they are the only device
       const existing = hub.peers(name);
@@ -67,7 +74,9 @@ export function eventRoutes(app: FastifyInstance, deps: AppDeps): void {
     const unsubscribe = hub.subscribe(name, subscriber);
     req.raw.on('close', () => {
       unsubscribe();
-      if (peer) hub.publish(name, 'peer:left', { id: peer.id });
+      // read from the subscriber, not the closure: dropPeer clears it when
+      // this connection was replaced, and then there is no departure to announce
+      if (subscriber.peer) hub.publish(name, 'peer:left', { id: subscriber.peer.id });
     });
   });
 }

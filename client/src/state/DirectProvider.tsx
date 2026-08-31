@@ -228,10 +228,14 @@ export function DirectProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const onList = (e: Event) => {
       const { peers: list } = (e as CustomEvent<SsePeerListPayload>).detail;
-      setPeers(list);
+      // never this tab itself, and never the same id twice — a zombie
+      // predecessor on the server can briefly produce either
+      const seen = new Set([self.id]);
+      setPeers(list.filter((p) => !seen.has(p.id) && Boolean(seen.add(p.id))));
     };
     const onJoined = (e: Event) => {
       const { peer } = (e as CustomEvent<SsePeerJoinedPayload>).detail;
+      if (peer.id === self.id) return;
       setPeers((list) => (list.some((p) => p.id === peer.id) ? list : [...list, peer]));
     };
     const onLeft = (e: Event) => {

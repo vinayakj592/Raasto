@@ -72,4 +72,21 @@ export function signalRoutes(app: FastifyInstance, deps: AppDeps): void {
       return { delivered: true };
     },
   });
+
+  /**
+   * Presence goodbye, sent via navigator.sendBeacon as a tab closes — the
+   * one moment an SSE close event cannot be relied on. Without it a closed
+   * tab haunts everyone's device list until the dead socket times out.
+   */
+  app.post('/api/raastos/:name/peers/:id/leave', (req) => {
+    const name = requireRaastoName(req);
+    requireAccess(req, store, name);
+    const { id } = req.params as { id: string };
+    if (!PEER_ID_REGEX.test(id)) {
+      throw new ApiError(400, 'INVALID_REQUEST', 'Malformed peer id.');
+    }
+    hub.dropPeer(name, id);
+    hub.publish(name, 'peer:left', { id });
+    return { ok: true };
+  });
 }
